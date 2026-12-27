@@ -51,6 +51,15 @@ extension View {
         #endif
     }
 
+    /// Shows the navigation title inline on iOS. macOS has no large titles.
+    func inlineNavigationTitle() -> some View {
+        #if os(macOS)
+        self
+        #else
+        navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+
     /// Lets people quit the Mac app while this sheet is open.
     func allowsQuitWhilePresented() -> some View {
         #if os(macOS)

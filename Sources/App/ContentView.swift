@@ -8,18 +8,30 @@
 import SwiftUI
 
 struct ContentView: View {
+    /// Raw values are persisted in `selectedTab`; don't renumber them.
+    private enum AppTab: Int {
+        case status
+        case templates
+        case servers
+    }
+
     let store: ParseServerStore
     let templateStore: PushTemplateStore
+    @AppStorage("selectedTab") private var selectedTab = AppTab.status
     @State private var isPresentingInitialConfiguration = false
     @State private var initialAPIKey = ""
 
     var body: some View {
-        TabView {
-            Tab("Templates", systemImage: "doc.on.doc") {
+        TabView(selection: $selectedTab) {
+            Tab("Status", systemImage: "bell.badge", value: AppTab.status) {
+                PushStatusView(store: store)
+            }
+
+            Tab("Templates", systemImage: "doc.on.doc", value: AppTab.templates) {
                 PushView(templateStore: templateStore)
             }
 
-            Tab("Servers", systemImage: "server.rack") {
+            Tab("Servers", systemImage: "server.rack", value: AppTab.servers) {
                 ConfigurationView(store: store)
             }
         }
