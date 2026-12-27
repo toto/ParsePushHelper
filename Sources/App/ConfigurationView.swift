@@ -7,13 +7,17 @@
 
 import SwiftUI
 
+/// Identifiable wrapper for the server form: a new server, or an existing one with its API key.
+private struct ServerFormItem: Identifiable {
+    let id = UUID()
+    var configuration: ParseServerConfiguration?
+    var apiKey = ""
+}
+
 struct ConfigurationView: View {
-    @Bindable var store: ParseServerStore
-    @State private var isPresentingConfigurationSheet = false
-    @State private var configurationToEdit: ParseServerConfiguration?
-    @State private var apiKeyToEdit = ""
-    @State private var pendingDeleteIDs: [ParseServerConfiguration.ID] = []
-    @State private var isPresentingDeleteConfirmation = false
+    let store: ParseServerStore
+    @State private var formItem: ServerFormItem?
+    @State private var pendingDeleteIDs: [ParseServerConfiguration.ID]?
 
     var body: some View {
         NavigationStack {
@@ -27,9 +31,10 @@ struct ConfigurationView: View {
                 } else {
                     ForEach(store.configurations) { configuration in
                         Button {
-                            configurationToEdit = configuration
-                            apiKeyToEdit = store.apiKey(for: configuration) ?? ""
-                            isPresentingConfigurationSheet = true
+                            formItem = ServerFormItem(
+                                configuration: configuration,
+                                apiKey: store.apiKey(for: configuration) ?? ""
+                            )
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(configuration.name)
@@ -38,8 +43,15 @@ struct ConfigurationView: View {
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                pendingDeleteIDs = [configuration.id]
+                            }
+                        }
                     }
                     .onDelete(perform: requestDelete)
                     .onMove(perform: store.move(from:to:))
@@ -49,49 +61,42 @@ struct ConfigurationView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add", systemImage: "plus") {
-                        configurationToEdit = nil
-                        apiKeyToEdit = ""
-                        isPresentingConfigurationSheet = true
+                        formItem = ServerFormItem()
                     }
                 }
-                ToolbarItem(placement: .navigationBarLeading) {
+                #if !os(macOS)
+                ToolbarItem(placement: .topBarLeading) {
                     EditButton()
                 }
+                #endif
             }
         }
         .confirmationDialog(
             deleteConfirmationTitle,
-            isPresented: $isPresentingDeleteConfirmation
-        ) {
+            item: $pendingDeleteIDs
+        ) { ids in
             Button("Delete", role: .destructive) {
-                store.delete(ids: pendingDeleteIDs)
-                pendingDeleteIDs = []
+                store.delete(ids: ids)
             }
-            Button("Cancel", role: .cancel) {
-                pendingDeleteIDs = []
-            }
-        } message: {
-            Text(deleteConfirmationMessage)
+            Button("Cancel", role: .cancel) {}
+        } message: { ids in
+            Text(deleteConfirmationMessage(for: ids))
         }
-        .sheet(isPresented: $isPresentingConfigurationSheet) {
+        .sheet(item: $formItem) { item in
             ParseServerConfigurationFormView(
-                existingConfiguration: configurationToEdit,
-                existingAPIKey: apiKeyToEdit,
+                existingConfiguration: item.configuration,
+                existingAPIKey: item.apiKey,
                 isCancellationAllowed: !store.configurations.isEmpty,
                 onSave: { configuration, apiKey in
-                    if configurationToEdit == nil {
+                    if item.configuration == nil {
                         store.add(configuration, apiKey: apiKey)
                     } else {
                         store.update(configuration, apiKey: apiKey)
                     }
-                    configurationToEdit = nil
-                    apiKeyToEdit = ""
-                    isPresentingConfigurationSheet = false
+                    formItem = nil
                 },
                 onCancel: {
-                    configurationToEdit = nil
-                    apiKeyToEdit = ""
-                    isPresentingConfigurationSheet = false
+                    formItem = nil
                 }
             )
             .interactiveDismissDisabled(store.configurations.isEmpty)
@@ -99,14 +104,14 @@ struct ConfigurationView: View {
     }
 
     private var deleteConfirmationTitle: String {
-        pendingDeleteIDs.count == 1 ? "Delete Parse Server?" : "Delete Parse Servers?"
+        (pendingDeleteIDs?.count ?? 1) == 1 ? "Delete Parse Server?" : "Delete Parse Servers?"
     }
 
-    private var deleteConfirmationMessage: String {
-        if pendingDeleteIDs.count == 1, let configuration = store.configurations.first(where: { $0.id == pendingDeleteIDs[0] }) {
+    private func deleteConfirmationMessage(for ids: [ParseServerConfiguration.ID]) -> String {
+        if ids.count == 1, let configuration = store.configurations.first(where: { $0.id == ids[0] }) {
             return "This will remove “\(configuration.name)” from this device."
         }
-        return "This will remove \(pendingDeleteIDs.count) servers from this device."
+        return "This will remove \(ids.count) servers from this device."
     }
 
     private func requestDelete(at offsets: IndexSet) {
@@ -116,8 +121,7 @@ struct ConfigurationView: View {
             }
             return store.configurations[index].id
         }
-        pendingDeleteIDs = ids
-        isPresentingDeleteConfirmation = !ids.isEmpty
+        pendingDeleteIDs = ids.isEmpty ? nil : ids
     }
 }
 

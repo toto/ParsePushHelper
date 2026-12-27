@@ -48,21 +48,18 @@ struct ParseServerConfigurationFormView: View {
                 
                 Section("Details") {
                     TextField("Name", text: $name)
-                        .textInputAutocapitalization(.words)
+                        .textInput(capitalization: .words)
                     TextField("App ID", text: $appID)
-                        .textInputAutocapitalization(.never)
+                        .textInput(capitalization: .never)
                         .autocorrectionDisabled()
                     TextField("Server URL", text: $serverURLString)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
+                        .urlInput()
                     SecureField("API Key", text: $apiKey)
-                        .textInputAutocapitalization(.never)
+                        .textInput(capitalization: .never)
                         .autocorrectionDisabled()
                 }
-
-                
             }
+            .formStyle(.grouped)
             .navigationTitle(existingConfiguration == nil ? "Add Parse Server" : "Edit Parse Server")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

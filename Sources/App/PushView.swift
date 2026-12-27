@@ -30,17 +30,24 @@ struct PushView: View {
                 } else {
                     List {
                         ForEach(templateStore.templates) { template in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(template.name)
-                                    .foregroundStyle(.primary)
-                                Text("Saved on this device")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
+                            Button {
                                 composeSheetItem = ComposeSheetItem(id: template.id.uuidString, template: template)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(template.name)
+                                        .foregroundStyle(.primary)
+                                    Text("Saved on this device")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                    templateStore.delete(ids: [template.id])
+                                }
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
@@ -51,7 +58,7 @@ struct PushView: View {
                             }
                         }
                     }
-                    .listStyle(.insetGrouped)
+                    .insetGroupedListStyle()
                 }
             }
             .navigationTitle("Templates")

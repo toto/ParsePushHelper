@@ -8,28 +8,22 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var store: ParseServerStore
+    let store: ParseServerStore
     let templateStore: PushTemplateStore
     @State private var isPresentingInitialConfiguration = false
     @State private var initialAPIKey = ""
 
-    init(store: ParseServerStore, templateStore: PushTemplateStore) {
-        _store = State(initialValue: store)
-        self.templateStore = templateStore
-    }
-
     var body: some View {
         TabView {
-            PushView(templateStore: templateStore)
-                .tabItem {
-                    Label("Templates", systemImage: "doc.on.doc")
-                }
+            Tab("Templates", systemImage: "doc.on.doc") {
+                PushView(templateStore: templateStore)
+            }
 
-            ConfigurationView(store: store)
-                .tabItem {
-                    Label("Servers", systemImage: "server.rack")
-                }
+            Tab("Servers", systemImage: "server.rack") {
+                ConfigurationView(store: store)
+            }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .sheet(isPresented: $isPresentingInitialConfiguration) {
             ParseServerConfigurationFormView(
                 existingConfiguration: nil,
@@ -46,6 +40,7 @@ struct ContentView: View {
                 }
             )
             .interactiveDismissDisabled(true)
+            .allowsQuitWhilePresented()
         }
         .task {
             if store.configurations.isEmpty {

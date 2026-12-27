@@ -4,9 +4,8 @@ import PackageDescription
 let package = Package(
     name: "ParsePushHelper",
     platforms: [
-        .iOS(.v18),
-        .macCatalyst(.v18),
-        .macOS(.v15)
+        .iOS("27.0"),
+        .macOS("27.0")
     ],
     products: [
         .library(name: "ParsePushCore", targets: ["Core"]),

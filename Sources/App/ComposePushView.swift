@@ -35,7 +35,7 @@ struct ComposePushView: View {
             Form {
                 Section("Message") {
                     TextField("Title", text: $title)
-                        .textInputAutocapitalization(.sentences)
+                        .textInput(capitalization: .sentences)
                     TextField("Body", text: $bodyText, axis: .vertical)
                         .lineLimit(3, reservesSpace: true)
                 }
@@ -72,15 +72,14 @@ struct ComposePushView: View {
 
                 Section("Link") {
                     TextField("URL (optional)", text: $urlString)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
+                        .urlInput()
                     if !isURLValid {
                         Text("Enter a valid http or https URL.")
                             .foregroundStyle(.red)
                     }
                 }
             }
+            .formStyle(.grouped)
             .navigationTitle(template != nil ? "Edit Template" : "New Template")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
