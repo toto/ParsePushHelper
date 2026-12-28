@@ -2,6 +2,8 @@
 
 Parse Push Helper is a macOS + iOS app for composing and sending push notifications through a Parse Server backend.
 
+Requires iOS 27, iPadOS 27 or macOS 27, and Xcode 27.
+
 ## Features (current)
 - Manage multiple Parse Server configurations
 - Secure API key storage in Keychain
@@ -17,14 +19,14 @@ Parse Push Helper is a macOS + iOS app for composing and sending push notificati
 ## Getting Started
 1. Open `ParsePush.xcodeproj` in Xcode.
 2. Select the `ParsePush` scheme.
-3. Run on an iOS Simulator or Mac Catalyst.
+3. Run on an iOS Simulator or **My Mac**.
 
 ## Tooling & Automation
 - Dependencies: Swift Package Manager (resolved by Xcode).
 - Automation: `fastlane` (see `fastlane/`).
-- Build: `xcodebuild -scheme ParsePush -destination 'platform=iOS Simulator,name=iPhone 15' build`
-- Test (iOS): `xcodebuild test -scheme ParsePush -destination 'platform=iOS Simulator,name=iPhone 15'`
-- Test (Catalyst): add `-destination 'platform=macOS,variant=Mac Catalyst'`
+- Build: `xcodebuild -scheme ParsePush -destination 'platform=iOS Simulator,name=iPhone Air' build`
+- Test (iOS): `xcodebuild test -scheme ParsePush -destination 'platform=iOS Simulator,name=iPhone Air'`
+- Test (macOS): `xcodebuild test -scheme ParsePush -destination 'platform=macOS,arch=arm64'`
 
 ## Notes
 - API keys are stored in the Keychain and are not persisted in user defaults.

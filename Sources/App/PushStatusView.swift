@@ -345,7 +345,7 @@ private struct PushStatusDetailView: View {
             .padding()
         }
         .navigationTitle("Details")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }
 

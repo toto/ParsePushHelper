@@ -121,18 +121,18 @@ public struct PushStatusRepository {
         }
     }
 
+    /// Accepts a payload that is either a JSON object or a string containing one.
     private static func payloadItems(from payload: Any?) -> [PushStatusEntry.PayloadItem] {
-        guard let payload = payload as? String,
-              let data = payload.data(using: .utf8),
-              let result = try? JSONSerialization.jsonObject(with: data)
-         else {
-            return []
+        let object: Any? = if let string = payload as? String {
+            try? JSONSerialization.jsonObject(with: Data(string.utf8))
+        } else {
+            payload
         }
-        guard let payload = result as? [String: Any] else {
+        guard let items = object as? [String: Any] else {
             return []
         }
 
-        return payload
+        return items
             .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
             .map { key, value in
                 PushStatusEntry.PayloadItem(id: key, value: valueDescription(value))

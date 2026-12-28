@@ -8,6 +8,7 @@
 import XCTest
 @testable import ParsePush
 
+@MainActor
 final class PushStatusRepositoryTests: XCTestCase {
     func testDecodeStatusesReturnsEntries() throws {
         let json = """
@@ -52,6 +53,26 @@ final class PushStatusRepositoryTests: XCTestCase {
 
         XCTAssertEqual(entries[1].id, "def456")
         XCTAssertEqual(entries[1].status, "failed")
+        XCTAssertTrue(entries[1].payloadItems.isEmpty)
+    }
+
+    func testDecodeStatusesReadsStringPayload() throws {
+        let json = #"""
+        {
+            "results": [
+                { "objectId": "abc123", "payload": "{\"alert\":\"Hello\",\"badge\":1}" },
+                { "objectId": "def456", "payload": "not json" }
+            ]
+        }
+        """#
+
+        let entries = try PushStatusRepository.decodeStatuses(from: Data(json.utf8))
+
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertEqual(entries[0].payloadItems, [
+            PushStatusEntry.PayloadItem(id: "alert", value: "Hello"),
+            PushStatusEntry.PayloadItem(id: "badge", value: "1")
+        ])
         XCTAssertTrue(entries[1].payloadItems.isEmpty)
     }
 

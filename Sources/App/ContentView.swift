@@ -8,45 +8,34 @@
 import SwiftUI
 
 struct ContentView: View {
-    private enum Tab: Int {
+    /// Raw values are persisted in `selectedTab`; don't renumber them.
+    private enum AppTab: Int {
         case status
         case templates
         case servers
     }
 
-    @State private var store: ParseServerStore
+    let store: ParseServerStore
     let templateStore: PushTemplateStore
-    @AppStorage("selectedTab") private var selectedTab = Tab.status.rawValue
+    @AppStorage("selectedTab") private var selectedTab = AppTab.status
     @State private var isPresentingInitialConfiguration = false
     @State private var initialAPIKey = ""
 
-    init(store: ParseServerStore, templateStore: PushTemplateStore) {
-        _store = State(initialValue: store)
-        self.templateStore = templateStore
-    }
-
     var body: some View {
         TabView(selection: $selectedTab) {
+            Tab("Status", systemImage: "bell.badge", value: AppTab.status) {
+                PushStatusView(store: store)
+            }
 
-            PushStatusView(store: store)
-                .tabItem {
-                    Label("Status", systemImage: "bell.badge")
-                }
-                .tag(Tab.status.rawValue)
+            Tab("Templates", systemImage: "doc.on.doc", value: AppTab.templates) {
+                PushView(templateStore: templateStore)
+            }
 
-            PushView(templateStore: templateStore)
-                .tabItem {
-                    Label("Templates", systemImage: "doc.on.doc")
-                }
-                .tag(Tab.templates.rawValue)
-
-            ConfigurationView(store: store)
-                .tabItem {
-                    Label("Servers", systemImage: "server.rack")
-                }
-                .tag(Tab.servers.rawValue)
-
+            Tab("Servers", systemImage: "server.rack", value: AppTab.servers) {
+                ConfigurationView(store: store)
+            }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .sheet(isPresented: $isPresentingInitialConfiguration) {
             ParseServerConfigurationFormView(
                 existingConfiguration: nil,
@@ -63,6 +52,7 @@ struct ContentView: View {
                 }
             )
             .interactiveDismissDisabled(true)
+            .allowsQuitWhilePresented()
         }
         .task {
             if store.configurations.isEmpty {

@@ -1,11 +1,11 @@
 default_platform(:ios)
 
 platform :ios do
-  desc("Run unit and UI tests on iPhone 15 simulator")
+  desc("Run unit and UI tests on iPhone Air simulator")
   lane :test do
     scan(
-      scheme: "ParsePushHelper",
-      devices: ["iPhone 15"],
+      scheme: "ParsePush",
+      devices: ["iPhone Air"],
       clean: true,
       code_coverage: true
     )
@@ -15,7 +15,7 @@ platform :ios do
   lane :beta do
     match(type: "appstore")
     gym(
-      scheme: "ParsePushHelper",
+      scheme: "ParsePush",
       export_method: "app-store"
     )
     pilot
